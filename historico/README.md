@@ -1,0 +1,9 @@
+# Histórico de observaciones
+
+Un archivo `YYYY-MM-DD.json` por fecha lógica de corrida en Ciudad de México. `runs.daily` y `runs.weekly` coexisten cuando ambos se ejecutan ese día. Usa [`formato.schema.json`](formato.schema.json). En modo local, la ruta equivalente vive en `diagnostico-local/historico/`.
+
+- `window` y `comparison.window` son inclusivas. Guarda zona, métrica y equipo para comprobar compatibilidad. `generated_at` es el instante de captura. Nunca compares real con sintético, ventanas solapadas o duraciones distintas.
+- `countries` usa el valor exacto para `country`. Cada entrada contiene cobertura (`complete` para el ranking observado no truncado, `capped` si queda recortado, `unavailable` si falla) y un mapa de clusters por UUID. `cases` y `prior_cases` son del UUID y país; usa `null` para desconocido, no cero. `unassigned_cases: null` significa que no hay estimación verificable de Income.
+- `sources.counts` es la distribución completa solo si su suma iguala `cases` y la cobertura es `complete`. Una `sample` muestra solo las fuentes observadas. Para `unknown`, usa conteos vacíos; en empresas usa `count: null`. Un conteo parcial de empresas es un mínimo, no un total.
+- `transversal` lista, por UUID, los países con casos positivos verificados en la ventana actual. Deben existir en `countries`; excluye `Otro` y valores sin país. Los conteos salen de `countries`. No serialices hipótesis como coincidencias.
+- Para reemplazar una entrada, verifica que cubra la misma ventana y conserva el otro tipo de corrida. Si cambia el archivo durante el trabajo, vuelve a leerlo y aplica solo tu entrada. No sobrescribas datos completos con parciales, ni avances el histórico si falla la lectura. No generes duplicados en reintentos; si solo cambió el tiempo de captura, conserva el anterior y no hagas commit vacío.
